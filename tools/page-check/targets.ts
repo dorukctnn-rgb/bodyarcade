@@ -205,7 +205,7 @@ export function webTargets(prefix: string): Target[] {
     }
     // A round on a camera that shows a person: the explainer, the calibration, the countdown, and the game running (needs --camera).
     if (hasGameCode(g.id)) out.push({ id: `web:cam:${g.id}`, server: 'web', path: `${prefix}/play/${slug}/?input=camera`, hooks: { ...pro, timeScale: 5, roundSeconds: 120 }, steps: CAMERA_ROUND, probe: playProbe(g.id), expectScene: true, needsCamera: true, sizes: CAMERA_SIZES, note: 'a real round on the camera picture of a person' });
-    out.push({ id: `web:results:${g.id}`, server: 'web', path: play, hooks: { forceDemo: true, timeScale: 40, roundSeconds: 6 }, steps: [{ waitUrl: 'results' }, { wait: 400 }], note: 'results view with the practice score of this game' });
+    out.push({ id: `web:results:${g.id}`, server: 'web', path: play, hooks: { ...pro, forceDemo: true, timeScale: 40, roundSeconds: 6 }, steps: [{ waitUrl: 'results' }, { wait: 400 }], note: 'results view with the practice score of this game' });
   }
   // The results screen for an iPhone or an iPad (one free game is enough: the card is the same under every game): the card ends the stack, the buttons follow it.
   const leanoGame = games.find((g) => g.free) ?? games[0];
