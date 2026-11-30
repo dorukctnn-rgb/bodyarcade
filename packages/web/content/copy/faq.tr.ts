@@ -119,7 +119,7 @@ export function faqTr(): PageSpec {
       items: [
         {
           q: 'Neler ücretsiz?',
-          a: `<p>${c.total} oyunun ${c.free} tanesi, oturarak ve sessiz sürümleriyle, Kolay ve Normal zorluk seviyeleriyle ve reklamsız. Road Run’ın ${W.total} dünyası vardır ve ${W.free} tanesi ücretsizdir. Her Pro oyunu ayrıca bir kez ücretsiz oynayabilirsin.</p>`,
+          a: `<p>${c.total} oyunun ${c.free} tanesinden günde bir tur, oturarak ve sessiz sürümleriyle, Kolay ve Normal zorluk seviyeleriyle ve reklamsız. Road Run’ın ${W.total} dünyası vardır ve ${W.free} tanesi ücretsizdir. Ücretsiz planda günde bir tur oynanır; Pro’da günlük sınır yoktur.</p>`,
         },
         {
           q: 'Pro ne ekler?',

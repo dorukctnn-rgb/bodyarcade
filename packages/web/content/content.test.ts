@@ -1009,7 +1009,7 @@ describe('the search pages say what the build does', () => {
         expect(t).toContain(lang === 'en' ? `${proPlans.length} of the ${WORKOUT_PLANS.length} workout plans (Desk break is free)` : `${WORKOUT_PLANS.length} antrenman planının ${proPlans.length} tanesi (Masa molası ücretsiz)`);
       }
       expect(FREE_PLAN_ID).toBe('desk-break');
-      expect(i18n.en.tx('setup.note.once')).toBe('This game is part of Pro. You can play it once for free.');
+      expect(i18n.en.tx('setup.note.today')).toContain("today's free round");
     });
   });
 

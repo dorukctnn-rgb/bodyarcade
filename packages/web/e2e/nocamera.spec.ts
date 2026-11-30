@@ -82,6 +82,8 @@ test.describe('on a laptop', () => {
 
   test('the setting makes the rounds begin without the camera, on the game page and on the way in, and is kept', async ({ page }) => {
     await blockCamera(page);
+    // the game page is visited again after a round: a Pro player's (the free plan is one round a day)
+    await withHooks(page, { plan: 'pro' });
     await page.goto(`${WEB_DEV_URL}/settings/`);
     await expect(page.locator('input[name="controls"][value="camera"]')).toBeChecked();
     await choose(page, 'controls', 'keyboard');
@@ -112,8 +114,8 @@ test.describe('on a laptop', () => {
     await page.locator('#set-weight').fill('70');
     await page.locator('#set-weight').blur();
     await page.clock.install();
-    // the welcome tour's first round: Squat Flap for thirty seconds, with the keyboard
-    await page.goto(`${WEB_DEV_URL}/play/squat-flap/?first=1&input=keyboard`);
+    // the first round of a newcomer: Road Run for 45 seconds, with the keyboard
+    await page.goto(`${WEB_DEV_URL}/play/road-run/?first=1&input=keyboard`);
     await expect(page.locator('[data-scene] canvas')).toBeVisible({ timeout: 60_000 });
     let finished = false;
     const keys = ['Space', 'ArrowDown', 'Space', 'Space', 'ArrowDown'];
@@ -193,7 +195,8 @@ test.describe('on a phone', () => {
     await blockCamera(page);
     // a phone has no keys: a development build takes an address with input=keyboard as a keyboard being there (a test on a laptop's headless
     // browser asks for one that way), so this phone says it has none
-    await withHooks(page, { keyboard: false });
+    // Pad Work is a Pro game: a Pro player's page (a free player sees the Pro offer there)
+    await withHooks(page, { keyboard: false, plan: 'pro' });
     await page.goto(`${WEB_DEV_URL}/play/squat-flap/`);
     const panel = page.getByRole('dialog', { name: 'Let the camera see your moves' });
     await expect(panel.getByRole('button', { name: 'Play without the camera' })).toBeVisible();

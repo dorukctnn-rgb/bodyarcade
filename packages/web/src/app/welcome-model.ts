@@ -1,7 +1,7 @@
 // The welcome tour as plain data and rules: which step comes next, what each choice does to the others, what is kept in the
 // settings when the tour moves on, for whom the hero's "Play free" opens the tour, and when the 3D stage gives way to a
 // pre-rendered picture. Steps 1 to 5 are pages of the tour; the sixth (the calibration) and the seventh (the first game) are the
-// real play page of Squat Flap, so what the player is shown there is the real thing, not a drawing of it.
+// real play page of Road Run, so what the player is shown there is the real thing, not a drawing of it.
 import type { BodyRegion } from '../../../core/types/index.ts';
 import type { Level, Settings, SetupDevice } from '../../../core/ui/settings.ts';
 import { REGION_IDS } from '../../../core/ui/settings.ts';
@@ -84,10 +84,10 @@ export const backStep = (step: TourStep): TourStep => (step <= 1 ? 1 : ((step - 
 
 // ---- the first game ----------------------------------------------------------------------------------------------------------
 
-/** The game of the tour: free, with a seated way to play, and short enough to be a first win. */
-export const FIRST_GAME_ID = 'squat-flap';
-/** The round of the first game, in seconds: one set, no rest, nothing to beat yet. */
-export const FIRST_SECONDS = 30;
+/** The first game: Road Run, the 3D runner (jump, duck and lean move the whole body), free and with a seated way to play. */
+export const FIRST_GAME_ID = 'road-run';
+/** The round of the first game, in seconds: long enough to see the world move, short enough to be a first win. */
+export const FIRST_SECONDS = 45;
 
 /** The difficulty of the first game for a level: the free ones only (the hard ones are part of Pro). */
 export const firstDifficulty = (level: Level): 'easy' | 'normal' => (level === 'gentle' ? 'easy' : 'normal');

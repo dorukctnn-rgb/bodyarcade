@@ -25,7 +25,7 @@ export function termsTr(): PageSpec {
     brief: {
       title: 'Kısaca',
       items: [
-        `<strong>Oynaması ücretsiz.</strong> ${c.total} oyunun ${c.free} tanesi, oturarak ve sessiz sürümleriyle birlikte ücretsizdir ve reklam yoktur. Road Run’ın ${W.total} dünyasından ${W.free} tanesi ücretsizdir. Her Pro oyunu bir kez ücretsiz oynayabilirsin.`,
+        `<strong>Oynaması ücretsiz.</strong> ${c.total} oyunun ${c.free} tanesinden günde bir tur, oturarak ve sessiz sürümleriyle birlikte ücretsizdir ve reklam yoktur. Road Run’ın ${W.total} dünyasından ${W.free} tanesi ücretsizdir.`,
         '<strong>Kendi temponda egzersiz yap.</strong> Çevrene yer aç, ısın ve bir yerin ağrırsa dur. Aşağıdaki güvenlik uyarısını oku.',
         '<strong>Nazik ol ve adil oyna.</strong> Diğer oyuncuları rahatsız eden ya da hile yapan profilleri susturabilir, askıya alabilir ya da yasaklayabiliriz.',
         `<strong>Pro’nun ödemesi web’de çevrimiçi satıcılarımız Paddle.com ve Gumroad, Android uygulamasında Google Play üzerinden yapılır.</strong> Ödemeyi onlar alır, vergiyi onlar halleder. Web’den alınan bir plan ${F.REFUND_DAYS} gün içinde iade edilebilir.`,
@@ -43,7 +43,7 @@ export function termsTr(): PageSpec {
         id: 'ne',
         title: 'BodyArcade nedir',
         html: `<p>BodyArcade, bedeninle oynadığın ${c.total} kısa oyundan oluşur. Bir kamera, yani web kameran ya da telefonunun ön kamerası, hareketlerini cihazında okur. Tarayıcında ya da Android uygulamasında oynayabilirsin. Hareketleri yapamıyorsan ya da kameran yoksa, izin veren oyunlarda klavye ya da dokunmatik kontroller vardır.</p>
-<p><strong>Ücretsiz plan</strong> ${c.free} oyun (${free}), bunların oturarak ve sessiz sürümleri, Kolay ve Normal zorluk seviyeleri ve reklamsızlık içerir. Road Run’ın ${W.total} dünyası vardır ve ${W.free} tanesi ücretsizdir. Her Pro oyunu (${pro}) bir kez ücretsiz oynayabilirsin.</p>
+<p><strong>Ücretsiz plan</strong> ${c.free} oyun (${free}), bunların oturarak ve sessiz sürümleri, Kolay ve Normal zorluk seviyeleri ve reklamsızlık içerir. Road Run’ın ${W.total} dünyası vardır ve ${W.free} tanesi ücretsizdir. Ücretsiz oyuncu bu oyunlardan günde bir tur oynar; Pro oyunlar (${pro}) Pro gerektirir. 30 Kasım 2026’dan beri ücretsiz plan günde bir turdur.</p>
 <p><strong>Pro</strong>, aşağıdaki planlarla Pro oyunları, Road Run’ın diğer ${W.total - W.free} dünyasını, Zor ve Uzman zorluk seviyelerini ve daha sonra eklediğimiz oyunları ekler. Daha sonra eklenen oyunlar, ${memberships} üyeliklerinden biri etkin olduğu sürece ve Ömür boyu planda dahildir.</p>
 <p>BodyArcade’i çalışır tutuyor ve geliştiriyoruz; bu yüzden oyun ve özellik ekleyebilir, değiştirebilir ya da kaldırabiliriz. Ödediğin bir planın ana parçası olan bir şeyi kaldırırsak onu benzer değerde bir şeyle değiştirmeye çalışırız. Yasadan doğan tüketici haklarına bu durum dokunmaz. Çevrimiçi özellikler ağ bağlantısı gerektirir ve başka şirketlerin (Cloudflare, Gumroad, Google) hizmetlerine bağlıdır; bu yüzden her zaman erişilebilir olacaklarını vaat edemeyiz.</p>`,
       },

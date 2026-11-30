@@ -126,7 +126,7 @@ export function setupFromForm(ctx: ViewContext, g: ShellGame, f: FormData, previ
 export function startLabel(ctx: ViewContext, g: ShellGame): string {
   const t = ctx.i18n;
   const a = accessOf(ctx, g);
-  return a === 'locked' ? t.t('setup.needPro') : a === 'once' ? t.t('setup.startOnce') : t.t('game.play');
+  return a === 'locked' || a === 'today' ? t.t('setup.needPro') : a === 'once' ? t.t('setup.startOnce') : t.t('game.play');
 }
 
 /** A checkbox that also says "no" when it is not checked: the checkbox comes first, so a checked box wins. */

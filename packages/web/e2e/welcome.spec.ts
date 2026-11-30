@@ -50,68 +50,90 @@ test('a first visit lands on the home hero and stays there: nobody is taken to t
   }
 });
 
-test('Play free in the hero opens the tour for a first-timer, Back returns to the hero, and skipping the tour is remembered', async ({ browser }) => {
+const FIRST_WINDOW = 'dialog.fr-modal';
+
+test('a first-timer gets the first-visit window at once: closing it keeps the hero and it does not come back', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const page = await context.newPage();
   const errors = collectErrors(page);
   await withHooks(page, { ...BASE_HOOKS, tour: 'first' });
   await page.goto(`${WEB_DEV_URL}/`, { waitUntil: 'networkidle' });
-  await page.locator(HERO_PLAY).click();
-  await page.waitForURL(/\/welcome\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Squat, jump, punch/);
-  // the tour is a page on top of the home page: the browser's Back button returns to the hero
-  await page.goBack();
-  await page.waitForURL(`${WEB_DEV_URL}/`);
-  await expect(page.locator(HERO_PLAY)).toBeVisible();
-  await page.locator(HERO_PLAY).click();
-  await page.waitForURL(/\/welcome\/$/);
-  await page.getByRole('button', { name: 'Skip the tour' }).click();
-  await page.waitForURL(`${WEB_DEV_URL}/`);
+  const win = page.locator(FIRST_WINDOW);
+  await expect(win).toBeVisible();
+  await expect(win.getByRole('heading', { level: 2 })).toHaveText('Two numbers, then you play');
+  await expect(win.getByRole('button', { name: 'Start Road Run' })).toBeVisible();
+  await win.getByRole('button', { name: 'Close' }).click();
+  await expect(win).toHaveCount(0);
+  await expect(page).toHaveURL(`${WEB_DEV_URL}/`);
   expect((await settingsOf(page))['onboardingDone']).toBe(true);
   await page.reload({ waitUntil: 'networkidle' });
-  await expect(page).toHaveURL(`${WEB_DEV_URL}/`);
-  // the first-timer who skipped the tour is a returning player now: Play free goes to the game page, as it always did
+  await page.waitForTimeout(600);
+  await expect(page.locator(FIRST_WINDOW)).toHaveCount(0);
+  // a returning player: Play free goes to the game page, as it always did
   await page.locator(HERO_PLAY).click();
   await page.waitForURL(/\/games\/squat-flap\/$/);
   expect(errors).toEqual([]);
   await context.close();
 });
 
-test('Play free in the Turkish hero opens the Turkish tour for a first-timer', async ({ browser }) => {
+test('the first-visit window keeps height and weight and starts Road Run, the first round', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const page = await context.newPage();
+  await withHooks(page, { ...BASE_HOOKS, tour: 'first' });
+  await page.goto(`${WEB_DEV_URL}/`, { waitUntil: 'networkidle' });
+  const win = page.locator(FIRST_WINDOW);
+  // the window starts in the units of the browser's language (feet and pounds in en-US): the player switches to cm and kg
+  await win.getByRole('radio', { name: 'cm and kg' }).click();
+  await win.locator('input[name="kg"]').fill('300000');
+  await win.getByRole('button', { name: 'Start Road Run' }).click();
+  await expect(win.locator('.fr-bad')).toBeVisible();
+  await win.locator('input[name="cm"]').fill('178');
+  await win.locator('input[name="kg"]').fill('74,5');
+  await win.getByRole('button', { name: 'Start Road Run' }).click();
+  await page.waitForURL(/\/play\/road-run\/\?.*first=1/);
+  expect(await settingsOf(page)).toMatchObject({ heightCm: 178, weightKg: 74.5, onboardingDone: true });
+  await context.close();
+});
+
+test('the first-visit window speaks Turkish on the Turkish home page, and Skip and play starts the round', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'tr-TR' });
   const page = await context.newPage();
   await withHooks(page, { ...BASE_HOOKS, tour: 'first' });
   await page.goto(`${WEB_DEV_URL}/tr/`, { waitUntil: 'networkidle' });
-  await page.locator(HERO_PLAY).click();
-  await page.waitForURL(/\/tr\/welcome\/$/);
+  const win = page.locator(FIRST_WINDOW);
+  await expect(win.getByRole('heading', { level: 2 })).toHaveText('İki bilgi, sonra oyna');
   expect(await page.locator('html').getAttribute('lang')).toBe('tr');
+  await win.getByRole('button', { name: 'Geç ve oyna' }).click();
+  await page.waitForURL(/\/play\/road-run\/\?.*first=1/);
   await context.close();
 });
 
 test('Play free in the hero goes where it did before for a player who has played, for a script and for a new tab', async ({ browser }) => {
-  // a player who has finished rounds on this device (the shell counts them under ba2.shell.rounds) is no first-timer
+  // a player who has finished rounds on this device (the shell counts them under ba2.shell.rounds) is no first-timer: no window
   const record = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const played = await record.newPage();
   const errors = collectErrors(played);
   await withHooks(played, { ...BASE_HOOKS, tour: 'first' });
   await played.addInitScript(() => { localStorage.setItem('ba2.shell.rounds', JSON.stringify({ v: 1, d: 3 })); });
   await played.goto(`${WEB_DEV_URL}/`, { waitUntil: 'networkidle' });
+  await expect(played.locator(FIRST_WINDOW)).toHaveCount(0);
   await played.locator(HERO_PLAY).click();
   await played.waitForURL(/\/games\/squat-flap\/$/);
   expect(errors).toEqual([]);
   await record.close();
-  // a script (no hook: a published build never takes it into the tour) follows the link to the game page
+  // a script (no hook: a published build never shows it the window) follows the link to the game page
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   await withHooks(page, BASE_HOOKS);
   await page.goto(`${WEB_DEV_URL}/`, { waitUntil: 'networkidle' });
+  await expect(page.locator(FIRST_WINDOW)).toHaveCount(0);
   await page.locator(HERO_PLAY).click();
   await page.waitForURL(/\/games\/squat-flap\/$/);
   await context.close();
-  // a first-timer who opens the link in a new tab (a click with Control or Command held) gets the game page the link names
+  // a link opened in a new tab (Control or Command held) gets the game page the link names
   const fresh = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const first = await fresh.newPage();
-  await withHooks(first, { ...BASE_HOOKS, tour: 'first' });
+  await withHooks(first, BASE_HOOKS);
   await first.goto(`${WEB_DEV_URL}/`, { waitUntil: 'networkidle' });
   await expect(first.locator(HERO_PLAY)).toHaveAttribute('href', '/games/squat-flap/');
   const [tab] = await Promise.all([fresh.waitForEvent('page'), first.locator(HERO_PLAY).click({ modifiers: ['Control'] })]);
@@ -120,11 +142,12 @@ test('Play free in the hero goes where it did before for a player who has played
   await fresh.close();
 });
 
-test('How it works in the hero still scrolls to its part of the page, for a first-timer too', async ({ browser }) => {
+test('How it works in the hero still scrolls to its part of the page, once the first-visit window is closed', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   await withHooks(page, { ...BASE_HOOKS, tour: 'first' });
   await page.goto(`${WEB_DEV_URL}/`, { waitUntil: 'networkidle' });
+  await page.locator(FIRST_WINDOW).getByRole('button', { name: 'Close' }).click();
   await page.locator('[data-hero] a[href="#how"]').click();
   await expect(page).toHaveURL(/#how$/);
   expect(await page.locator('[data-welcome]').count()).toBe(0);
@@ -205,7 +228,7 @@ test('the choices are real controls, work from the keyboard, and are kept when t
   await expect(page).toHaveURL(/step=5/);
   // the last page: what was chosen is kept the moment the camera is asked for
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.waitForURL(/\/play\/squat-flap\/\?/);
+  await page.waitForURL(/\/play\/road-run\/\?/);
   const s = await settingsOf(page);
   expect(s).toMatchObject({ regions: ['arms', 'cardio'], level: 'strong', seated: true, quiet: false, device: 'laptop', onboardingDone: true });
   expect(errors).toEqual([]);
@@ -224,14 +247,14 @@ test('a phone is not offered two players on one camera', async ({ browser }) => 
 test('the camera page hands over to the real first game, and the result is the first game\'s own', async ({ browser }) => {
   const { page, context, errors } = await openScenario(browser, WEB_DEV_URL, 'welcome-5', { w: 390, h: 844 });
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.waitForURL(/\/play\/squat-flap\/\?.*first=1/);
+  await page.waitForURL(/\/play\/road-run\/\?.*first=1/);
   // the tour has just said what the camera is for: the play page does not say it again
   await page.waitForSelector('.cal, .ba-countdown, [data-hud="statusLeft"]', { timeout: 20_000 });
   expect(await page.locator('[data-action="camera-continue"]').count()).toBe(0);
   await page.waitForURL(/\/results\//, { timeout: 60_000 });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your first game is done.');
   await expect(page.locator('[data-first-saved]')).toHaveText('Saved on this device.');
-  await expect(page.getByRole('link', { name: 'Play the full round' })).toHaveAttribute('href', /\/play\/squat-flap\/\?(?!.*first)/);
+  await expect(page.getByRole('link', { name: 'Play the full round' })).toHaveAttribute('href', /\/play\/road-run\/\?(?!.*first)/);
   await expect(page.getByRole('link', { name: /See all \d+ games/ })).toHaveAttribute('href', '/');
   expect(errors).toEqual([]);
   await context.close();

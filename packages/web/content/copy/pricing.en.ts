@@ -104,7 +104,7 @@ ${plans}</div>
   const faq = [
     {
       q: 'Is BodyArcade free?',
-      a: `<p>Yes, ${c.free} of its ${c.total} games are free for good, with no ads and no account. Pro is the paid part: more games, more workout plans, the hardest difficulties and the games added later.</p>`,
+      a: `<p>Yes, you can play one round a day of ${c.free} of its ${c.total} games, with no ads and no account. Pro is the paid part: every game with no daily limit, more workout plans, the hardest difficulties and the games added later.</p>`,
     },
     {
       q: 'Which plan should I choose?',
@@ -112,7 +112,7 @@ ${plans}</div>
     },
     {
       q: 'Can I play a Pro game before I pay?',
-      a: '<p>Yes. Each Pro game can be played once for free, so you can see how the camera reads you in it before you decide.</p>',
+      a: '<p>Pro yearly starts with 7 days free, so you can play every game and see how the camera reads you before you pay.</p>',
     },
     {
       q: 'Where do I find the plans in the app?',
@@ -133,7 +133,7 @@ ${plans}</div>
     description,
     h1: 'BodyArcade prices',
     when: `Prices as of ${asOf}`,
-    lead: `BodyArcade has free workout games and one paid upgrade, Pro. ${c.free} of the ${c.total} games are free and stay free. <span data-web-pay>On the web Pro costs ${$(F.PRICE.proMonthly)} a month, ${$(F.PRICE.proYearly)} a year with ${F.TRIAL_DAYS} days free, ${F.FAMILY_PLAN ? `${$(F.PRICE.familyYearly)} a year for the Family plan, ` : ''}or ${$(F.PRICE.lifetime)} once.</span>`,
+    lead: `BodyArcade has free workout games and one paid upgrade, Pro. The free plan is one round a day of ${c.free} of the ${c.total} games. <span data-web-pay>On the web Pro costs ${$(F.PRICE.proMonthly)} a month, ${$(F.PRICE.proYearly)} a year with ${F.TRIAL_DAYS} days free, ${F.FAMILY_PLAN ? `${$(F.PRICE.familyYearly)} a year for the Family plan, ` : ''}or ${$(F.PRICE.lifetime)} once.</span>`,
     sections,
     toc: true,
     after: cta('Start with a free game. Pro can wait until you know you like it.', '/', 'Play a free game'),

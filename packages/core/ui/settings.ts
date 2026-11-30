@@ -36,6 +36,8 @@ export interface Settings {
   sound: boolean;
   /** Optional, stays on the device; without it no calories are shown (game-design 2.10). */
   weightKg: number | null;
+  /** Optional, stays on the device: asked with the weight in the first-visit window. */
+  heightCm: number | null;
   /** The body regions chosen in the welcome tour. */
   regions: BodyRegion[];
   level: Level;
@@ -45,6 +47,8 @@ export interface Settings {
   paywallShownAt: number | null;
   /** Pro games already played once for free, by game id. */
   playedOnce: string[];
+  /** The local day (YYYY-MM-DD) of the last round a free player started: the free plan is one round a day. */
+  freeDay: string | null;
   /** The world last chosen in each game that has worlds (Road Run), by game id: the next round on this device starts there. */
   worlds: Record<string, string>;
 }
@@ -65,12 +69,14 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   bigText: false,
   sound: true,
   weightKg: null,
+  heightCm: null,
   regions: [],
   level: 'steady',
   device: 'phone',
   onboardingDone: false,
   paywallShownAt: null,
   playedOnce: [],
+  freeDay: null,
   worlds: {},
 };
 
@@ -86,6 +92,10 @@ export function sanitizeSettings(raw: unknown): Settings {
   const d = DEFAULT_SETTINGS;
   const w = o['weightKg'];
   const weight = typeof w === 'number' && Number.isFinite(w) && w >= 20 && w <= 350 ? Math.round(w * 10) / 10 : null;
+  const h = o['heightCm'];
+  const height = typeof h === 'number' && Number.isFinite(h) && h >= 90 && h <= 250 ? Math.round(h) : null;
+  const fd = o['freeDay'];
+  const freeDay = typeof fd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fd) ? fd : null;
   const regionsRaw = o['regions'];
   const regions = Array.isArray(regionsRaw) ? REGION_IDS.filter((r) => (regionsRaw as unknown[]).includes(r)) : [];
   const playedRaw = o['playedOnce'];
@@ -115,12 +125,14 @@ export function sanitizeSettings(raw: unknown): Settings {
     bigText: bool(o['bigText'], d.bigText),
     sound: bool(o['sound'], d.sound),
     weightKg: weight,
+    heightCm: height,
     regions,
     level: oneOf(o['level'], ['gentle', 'steady', 'strong'], d.level),
     device: oneOf(o['device'], ['phone', 'phoneLand', 'laptop'], d.device),
     onboardingDone: bool(o['onboardingDone'], d.onboardingDone),
     paywallShownAt: shownAt,
     playedOnce: [...new Set(played)],
+    freeDay,
     worlds,
   };
 }

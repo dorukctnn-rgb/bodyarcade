@@ -146,17 +146,18 @@ export interface PaywallContext {
   priorRounds: number;
 }
 
-export const QUIET_DAYS = 3;
-const DAY_MS = 86_400_000;
+/** The offer opens on its own at most once in this many hours (the free plan is one round a day, so once a day). */
+export const QUIET_HOURS = 20;
+const HOUR_MS = 3_600_000;
 
 /**
- * After the first good session, once; then three quiet days. Never during play, in a live match, after a poor round,
- * on a child profile, or for someone who already has Pro. Locked-game taps and the Pro tab open it on request instead.
+ * The free plan is one round a day (30 Nov 2026): after a free player's round (the very first included) the offer opens once, with
+ * the 7-day trial; then not again within QUIET_HOURS. Never during play, in a live match, after a round that was left, on a child
+ * profile, or for someone who already has Pro. Locked-game taps and the Pro tab open it on request instead.
  */
 export function shouldShowPaywallAfterRound(c: PaywallContext): boolean {
   if (c.entitlementPlan !== 'free' || c.child || !c.round) return false;
-  if (c.round.live || !c.round.completed || c.round.activeSeconds < 60 || !c.good) return false;
-  if (c.priorRounds < 1) return false;
-  if (c.lastShownAt !== null && c.now - c.lastShownAt < QUIET_DAYS * DAY_MS) return false;
+  if (c.round.live || !c.round.completed) return false;
+  if (c.lastShownAt !== null && c.now - c.lastShownAt < QUIET_HOURS * HOUR_MS) return false;
   return true;
 }

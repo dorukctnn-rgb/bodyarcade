@@ -400,20 +400,28 @@ describe('game pages', () => {
     }
   });
 
-  it('offers Play for free games and for the first round of a Pro game, then the way to Pro', () => {
+  it('offers Play for a free game once a day, sends a played day and every Pro game to Pro', () => {
     const free = draw('en', '/games/squat-flap/').html;
     // The form goes to the play address, so a round starts the same way with or without scripts.
     expect(free).toContain('<form data-form="setup" data-game="squat-flap" method="get" action="/play/squat-flap/"');
     expect(free).toContain('type="submit"');
-    const pro1 = draw('en', '/games/pad-work/');
-    expect(textOf(pro1.html)).toContain('You can play it once for free.');
-    expect(textOf(pro1.html)).toContain('Play once free');
-    const pro2 = draw('en', '/games/pad-work/', { settings: { playedOnce: ['pad-work'] } }).html;
-    expect(pro2).not.toContain('data-form="setup"');
-    expect(pro2).toContain('href="/pro/?game=pad-work"');
-    expect(textOf(pro2)).toContain('Pad Work is part of Pro.');
-    const owner = draw('en', '/games/pad-work/', { plan: 'pro', settings: { playedOnce: ['pad-work'] } }).html;
+    // the free plan is one round a day: once today's round is played the page offers Pro and the way back, no form
+    const today = new Date();
+    const pad = (n: number): string => String(n).padStart(2, '0');
+    const day = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    const spent = draw('en', '/games/squat-flap/', { settings: { freeDay: day } }).html;
+    expect(spent).not.toContain('data-form="setup"');
+    expect(spent).toContain('href="/pro/?from=limit"');
+    expect(textOf(spent)).toContain("Today's free round is played");
+    // a Pro game has no free round any more
+    const pro1 = draw('en', '/games/pad-work/').html;
+    expect(pro1).not.toContain('data-form="setup"');
+    expect(pro1).toContain('href="/pro/?game=pad-work"');
+    expect(textOf(pro1)).toContain('Pad Work is part of Pro.');
+    const owner = draw('en', '/games/pad-work/', { plan: 'pro', settings: { freeDay: day } }).html;
     expect(owner).toContain('data-form="setup"');
+    const ownerFree = draw('en', '/games/squat-flap/', { plan: 'pro', settings: { freeDay: day } }).html;
+    expect(ownerFree).toContain('data-form="setup"');
   });
 
   it('has a breadcrumb in the structured data and an image for link previews', () => {

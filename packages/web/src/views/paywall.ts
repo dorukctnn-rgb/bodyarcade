@@ -26,6 +26,8 @@ export interface PaywallState {
   selected: PlanId;
   /** The locked game that sent the player here. */
   gameId?: string;
+  /** The free player's round of today is played (the offer opened after a round, or a second round was asked for). */
+  limit?: boolean;
   keyOpen: boolean;
   keyStatus: KeyStatus;
   /** The free trial of an active membership: the notice and the state of the reminder e-mail. Null until it is asked for. */
@@ -215,7 +217,7 @@ export function paywallPage(ctx: ViewContext, st: PaywallState): SafeHtml {
         <div class="k-stack">
           <div class="k-pw-art" aria-hidden="true">${pro.slice(0, 3).map((g) => html`<img src="${ctx.assets.tile(g.catalogue.tile, 400)}" alt="" width="400" height="300">`)}</div>
           <h1 data-main-heading>${t.t('paywall.title')}</h1>
-          <p class="lead${game ? ' lead--game' : ''}">${game ? t.t('paywall.locked', { game: titleOf(ctx, game) }) : t.t('paywall.lead')}</p>
+          <p class="lead${game ? ' lead--game' : ''}">${game ? t.t('paywall.locked', { game: titleOf(ctx, game) }) : st.limit && !hasPro(ctx) ? t.t('paywall.limit') : t.t('paywall.lead')}</p>
           ${benefits(ctx)}
           <p class="free">${icon('check')}<span>${freeLine(ctx, freeCount)}</span></p>
         </div>

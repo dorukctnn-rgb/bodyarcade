@@ -25,7 +25,7 @@ export function termsEn(): PageSpec {
     brief: {
       title: 'In short',
       items: [
-        `<strong>Free to play.</strong> ${c.free} of ${c.total} games are free, with their seated and quiet versions, and there are no ads. In Road Run, ${W.free} of its ${W.total} worlds are free. You can play each Pro game once for free.`,
+        `<strong>Free to play.</strong> One round a day of ${c.free} of ${c.total} games is free, with their seated and quiet versions, and there are no ads. In Road Run, ${W.free} of its ${W.total} worlds are free.`,
         '<strong>Exercise at your own pace.</strong> Clear some space, warm up, and stop if something hurts. Read the safety notice below.',
         '<strong>Be kind and play fair.</strong> We can mute, suspend or ban profiles that harass other players or cheat.',
         `<strong>Pro is paid for through our online resellers Paddle.com and Gumroad on the web and Google Play in the Android app.</strong> They take the payment and handle tax. A plan bought on the web can be refunded within ${F.REFUND_DAYS} days.`,
@@ -43,7 +43,7 @@ export function termsEn(): PageSpec {
         id: 'what',
         title: 'What BodyArcade is',
         html: `<p>BodyArcade is a set of ${c.total} short games that you play with your body. A camera, your webcam or the front camera of your phone, reads your moves on your device. You can play in your browser or in the Android app. Keyboard or touch controls are there for games that allow them, if you cannot do the movements or have no camera.</p>
-<p><strong>The free plan</strong> has ${c.free} games (${free}), their seated and quiet versions, the Easy and Normal difficulties, and no ads. Road Run has ${W.total} worlds, and ${W.free} of them are free. You can play each Pro game (${pro}) once for free.</p>
+<p><strong>The free plan</strong> has ${c.free} games (${free}), their seated and quiet versions, the Easy and Normal difficulties, and no ads. Road Run has ${W.total} worlds, and ${W.free} of them are free. A free player has one round a day of these games; Pro games (${pro}) need Pro. From 30 November 2026 the free plan is one round a day.</p>
 <p><strong>Pro</strong> adds the Pro games, the other ${W.total - W.free} Road Run worlds, the Hard and Expert difficulties and the games we add later, with the plans below. The games we add later are included while ${memberships} membership is active, and on the Lifetime plan.</p>
 <p>We keep BodyArcade running and improve it, so we may add, change or remove games and features. If we remove something that is a main part of a plan you paid for, we will try to replace it with something of similar value. Your rights as a consumer under the law are not affected. Online features need a network connection and depend on services of other companies (Cloudflare, Gumroad, Google), so we cannot promise that they are always available.</p>`,
       },

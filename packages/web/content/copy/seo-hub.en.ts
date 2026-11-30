@@ -57,7 +57,7 @@ ${table(null, ['Game', 'What you do', 'Round', 'Free or Pro', 'Body area'], all.
       id: 'free',
       title: 'Free and Pro',
       html: `<p>Of the ${c.total} games, ${c.free} are free: ${titlesOf((g) => g.free, lang)}. They come with their seated and quiet versions, the Easy and Normal difficulties and no ads. Road Run has ${W.total} worlds, and ${W.free} of them are free.</p>
-<p>Pro adds ${titlesOf((g) => !g.free, lang)}, the Hard and Expert difficulties, the other ${W.total - W.free} Road Run worlds, ${proPlans} of the ${WORKOUT_PLANS.length} workout plans (Desk break is free) and the games we add later, while a membership is active and on the Lifetime plan. You can play each Pro game once for free before you decide. The ${link(proHref(lang), 'Pro page')} has the plans and the prices.</p>`,
+<p>Pro adds ${titlesOf((g) => !g.free, lang)}, the Hard and Expert difficulties, the other ${W.total - W.free} Road Run worlds, ${proPlans} of the ${WORKOUT_PLANS.length} workout plans (Desk break is free) and the games we add later, while a membership is active and on the Lifetime plan. Free players get one round a day; Pro yearly starts with 7 days free, so you can try every game before you pay. The ${link(proHref(lang), 'Pro page')} has the plans and the prices.</p>`,
     },
     {
       id: 'limits',

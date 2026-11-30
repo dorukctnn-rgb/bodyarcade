@@ -45,6 +45,7 @@ export function accessNote(ctx: ViewContext, access: Access): string {
   if (access === 'free') return t.t('setup.note.free');
   if (access === 'once') return t.t('setup.note.once');
   if (access === 'locked') return t.t('setup.note.used');
+  if (access === 'today') return t.t('setup.note.today');
   return '';
 }
 
@@ -83,6 +84,11 @@ function variants(ctx: ViewContext, g: ShellGame): SafeHtml {
  */
 function play(ctx: ViewContext, g: ShellGame, data: GameData, access: Access): SafeHtml {
   const t = ctx.i18n;
+  if (access === 'today') {
+    return html`<div class="k-block k-card k-lockcard"><span class="ico">${icon('clock')}</span><div><b>${t.t('limit.title')}</b><p>${t.t('limit.body')}</p></div></div>
+      <div class="k-actionbar"><div class="k-actions"><a class="ba-btn ba-btn--primary ba-btn--lg" href="${ctx.href('pro', { query: { from: 'limit' } })}">${icon('sparkle')}<span>${t.t('limit.cta')}</span></a></div></div>
+      <div class="k-actions k-moreplay"><a class="ba-btn ba-btn--secondary ba-btn--lg" href="${ctx.href('home')}">${t.t('limit.back')}</a></div>`;
+  }
   if (access === 'locked') {
     const pro = proGames(ctx.games).length;
     return html`<div class="k-block k-card k-lockcard"><span class="ico">${icon('lock')}</span><div><b>${t.t('paywall.locked', { game: titleOf(ctx, g) })}</b><p>${t.t('game.lock.body', { n: pro, free: ctx.games.length - pro })}</p></div></div>
