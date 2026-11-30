@@ -29,6 +29,8 @@ dialog.ba-modal.fr-modal { width: min(100%, 440px); }
   flex: 1 1 auto; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ba-text);
   font: inherit; font-size: var(--ba-text-md); font-variant-numeric: tabular-nums; outline: none;
 }
+/* the box shows the focus (focus-within above); the field inside must not draw the kit's global halo a second time */
+.fr-input input:focus, .fr-input input:focus-visible { outline: none; box-shadow: none; }
 .fr-input em { flex: none; font-style: normal; color: var(--ba-text-muted); font-size: var(--ba-text-sm); }
 .fr-bad { margin: 0; color: var(--ba-danger, #b42318); font-size: var(--ba-text-sm); }
 .fr-actions { display: grid; gap: 8px; }
