@@ -45,20 +45,22 @@ describe('when the paywall may appear on its own', () => {
     now: 10 * 86_400_000, entitlementPlan: 'free', child: false, good: true, lastShownAt: null, priorRounds: 1,
     round: { activeSeconds: 75, completed: true, live: false },
   };
-  it('after the first good round', () => expect(shouldShowPaywallAfterRound(base)).toBe(true));
-  it('never before a first round exists, in a short round, a live match or a poor round', () => {
-    expect(shouldShowPaywallAfterRound({ ...base, priorRounds: 0 })).toBe(false);
-    expect(shouldShowPaywallAfterRound({ ...base, round: { activeSeconds: 40, completed: true, live: false } })).toBe(false);
+  it('after every free round, the very first included (the free plan is one round a day)', () => {
+    expect(shouldShowPaywallAfterRound(base)).toBe(true);
+    expect(shouldShowPaywallAfterRound({ ...base, priorRounds: 0 })).toBe(true);
+    expect(shouldShowPaywallAfterRound({ ...base, round: { activeSeconds: 40, completed: true, live: false } })).toBe(true);
+    expect(shouldShowPaywallAfterRound({ ...base, good: false })).toBe(true);
+  });
+  it('never in a live match or after a round that was left', () => {
     expect(shouldShowPaywallAfterRound({ ...base, round: { activeSeconds: 75, completed: true, live: true } })).toBe(false);
-    expect(shouldShowPaywallAfterRound({ ...base, good: false })).toBe(false);
     expect(shouldShowPaywallAfterRound({ ...base, round: { activeSeconds: 75, completed: false, live: false } })).toBe(false);
   });
   it('never for Pro owners or child profiles', () => {
     expect(shouldShowPaywallAfterRound({ ...base, entitlementPlan: 'pro' })).toBe(false);
     expect(shouldShowPaywallAfterRound({ ...base, child: true })).toBe(false);
   });
-  it('stays quiet for three days after it appeared', () => {
-    expect(shouldShowPaywallAfterRound({ ...base, lastShownAt: base.now - 2 * 86_400_000 })).toBe(false);
-    expect(shouldShowPaywallAfterRound({ ...base, lastShownAt: base.now - 3 * 86_400_000 })).toBe(true);
+  it('opens at most once in QUIET_HOURS', () => {
+    expect(shouldShowPaywallAfterRound({ ...base, lastShownAt: base.now - 2 * 3_600_000 })).toBe(false);
+    expect(shouldShowPaywallAfterRound({ ...base, lastShownAt: base.now - 21 * 3_600_000 })).toBe(true);
   });
 });
