@@ -57,7 +57,7 @@ ${table(null, ['Oyun', 'Ne yaparsın', 'Tur', 'Ücretsiz mi, Pro mu', 'Bölge'],
       id: 'ucretsiz',
       title: 'Ücretsiz ve Pro',
       html: `<p>${c.total} oyunun ${c.free} tanesi ücretsiz: ${titlesOf((g) => g.free, lang)}. Oturarak ve sessiz sürümleriyle, Kolay ve Normal zorluk seviyeleriyle ve reklamsız gelirler. Road Run’ın ${W.total} dünyası var ve ${W.free} tanesi ücretsiz.</p>
-<p>Pro şunları ekler: ${titlesOf((g) => !g.free, lang)}, Zor ve Uzman seviyeler, Road Run’ın diğer ${W.total - W.free} dünyası, ${WORKOUT_PLANS.length} antrenman planının ${proPlans} tanesi (Masa molası ücretsiz) ve daha sonra eklediğimiz oyunlar. Sonradan eklenen oyunlar, bir üyelik etkin olduğu sürece ve Ömür boyu planda dahildir. Her Pro oyunu karar vermeden önce bir kez ücretsiz oynayabilirsin. Planlar ve fiyatlar ${link(proHref(lang), 'Pro sayfasında')}.</p>`,
+<p>Pro şunları ekler: ${titlesOf((g) => !g.free, lang)}, Zor ve Uzman seviyeler, Road Run’ın diğer ${W.total - W.free} dünyası, ${WORKOUT_PLANS.length} antrenman planının ${proPlans} tanesi (Masa molası ücretsiz) ve daha sonra eklediğimiz oyunlar. Sonradan eklenen oyunlar, bir üyelik etkin olduğu sürece ve Ömür boyu planda dahildir. Ücretsiz planda günde bir tur oynanır; yıllık Pro 7 gün ücretsiz başlar, ödemeden önce bütün oyunları deneyebilirsin. Planlar ve fiyatlar ${link(proHref(lang), 'Pro sayfasında')}.</p>`,
     },
     {
       id: 'sinir',
