@@ -52,11 +52,9 @@ async function loadRace(id: string, race: RaceSource): Promise<GameModule | null
   return inner ? duelModule(inner, race.feed) : null;
 }
 
-/** The first game of the welcome tour: the real game with one set of thirty seconds and no rest, so the first win is quick. */
-async function loadFirstRound(): Promise<GameModule | null> {
-  if (!(await loadGame(FIRST_GAME_ID))) return null; // its words are added to the shell's on the way
-  const file = await import('../../../games/squat-flap/index.ts');
-  return file.squatFlapModule({ ...file.manifest, durationSec: FIRST_SECONDS }, { plan: { sets: 1, setSec: FIRST_SECONDS, restSec: 0 } });
+/** The first game of a newcomer: the real game, cut to FIRST_SECONDS so the first win is quick. */
+function loadFirstRound(): Promise<GameModule | null> {
+  return shortened(loadGame(FIRST_GAME_ID), FIRST_SECONDS);
 }
 
 /** The game's code, and its words added to the shell's (once), under `game.<id>`. */

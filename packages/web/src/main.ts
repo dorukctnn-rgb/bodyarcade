@@ -7,6 +7,8 @@ import { router } from './routes.ts';
 import './styles/sport.css';
 // The Leano card for an iPhone or an iPad (views/leano.ts) comes last: it only uses the roles and tokens of the sports look.
 import './styles/leano.css';
+// The first-visit window (app/first-run.ts).
+import './styles/first-run.css';
 
 const q = new URLSearchParams(location.search);
 // The coach pages (Kol G): /form-coach, /today and /progress (in every language) are apps of their own. The old ?form=1 and

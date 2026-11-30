@@ -2,7 +2,8 @@
 // the same views the page generator uses, and handles what the player does (clicks, forms, the round).
 import type { Plan, Session } from '../../../core/types/index.ts';
 import { detectUiCapabilities, type UiCapabilities } from '../../../core/ui/capabilities.ts';
-import { openDialog } from '../../../core/ui/dialog.ts';
+import { openDialog, type DialogHandle } from '../../../core/ui/dialog.ts';
+import { firstRunHtml, parseFirstRun, unitsFor, type FirstRunNumbers, type FirstRunView, type Units } from './first-run.ts';
 import { detectLang, isLang, LANG_INFO, type I18n, type Lang, type StringKey } from '../../../core/ui/i18n/index.ts';
 import { createLiveRegion, type LiveRegion } from '../../../core/ui/live-region.ts';
 import { createNavigation, type Matched, type Navigation, type RouteChange } from '../../../core/ui/router.ts';
@@ -28,7 +29,7 @@ import type { Catalogue, ShellGame } from '../../catalogue/types.ts';
 import { gameById, gameBySlug } from '../../catalogue/filter.ts';
 import { mappedAssets, devAssets, type AssetResolver } from '../assets.ts';
 import type { ViewContext } from '../context.ts';
-import { accessOf, hasPro, titleOf } from '../context.ts';
+import { accessOf, dayKey, hasPro, titleOf } from '../context.ts';
 import { makeContext } from '../make-context.ts';
 import { EMPTY_STATE, renderPage, SITE_ORIGIN, type PageState } from '../pages.ts';
 import { INDEXED_LANGS, router, type RouteId } from '../routes.ts';
@@ -61,7 +62,7 @@ import { keyValueOf } from '../../../core/store/index.ts';
 import { canRace } from './duel.ts';
 import { openGhostDialog, type GhostDialogHost } from './ghost-dialog.ts';
 import { ghostMenu, ghostParam, ghostRunOf, ghostSource, parseGhost, raceMsOf, type GhostMenu, type GhostSpec, type RaceOutcome, type RaceSource, type RaceStageMount, type RaceWorld } from './race.ts';
-import { firstDifficulty, FIRST_GAME_ID, FIRST_SECONDS, isAutomated, playFreeOpensTour, stepFrom, type TourState, type TourStep } from './welcome-model.ts';
+import { firstDifficulty, FIRST_GAME_ID, FIRST_SECONDS, initialTour, isAutomated, playFreeOpensTour, stepFrom, type TourState, type TourStep } from './welcome-model.ts';
 import { startTileClips } from './tile-clips.ts';
 import { startHeroReel } from './hero-reel.ts';
 import { startHowScene } from './how-scene.ts';
@@ -207,6 +208,8 @@ export class App {
   private play: PlayController | null = null;
   /** The welcome tour that is on the screen. */
   private tour: WelcomeController | null = null;
+  /** The first-visit window (first-run.ts), while it is open. */
+  private firstRun: DialogHandle | null = null;
   /** The round on the stage is the first game of the welcome tour. */
   private firstRound = false;
   /** The round on the stage is a short round (the desk break's step, a family round): its length in seconds, else null. */
@@ -820,9 +823,10 @@ export class App {
     if (route?.id === 'pro') {
       const gameId = route.query.get('game') ?? undefined;
       if (!this.state.paywall || this.state.paywall.gameId !== gameId) {
-        this.state = { ...this.state, paywall: defaultPaywallState(ctx, gameId) };
+        const from = route.query.get('from');
+        this.state = { ...this.state, paywall: { ...defaultPaywallState(ctx, gameId), ...(from === 'limit' || from === 'results' ? { limit: true } : {}) } };
         // the offer is on the screen of a player without Pro: what sent them (the results of a round, a locked game, the menu or a link)
-        if (!hasPro(ctx)) this.signal('paywall_view', route.query.get('from') === 'results' ? 'results' : gameId ? 'locked' : 'direct');
+        if (!hasPro(ctx)) this.signal('paywall_view', route.query.get('from') === 'results' ? 'results' : route.query.get('from') === 'limit' ? 'limit' : gameId ? 'locked' : 'direct');
       }
       if (hasPro(ctx) && !this.state.paywall?.trial) void this.loadTrial();
     }
@@ -847,6 +851,7 @@ export class App {
     const info = LANG_INFO.find((l) => l.code === this.lang);
     applyHead(this.doc, page, { tag: info?.tag ?? this.lang, canonicalHref: route ? `${SITE_ORIGIN}${this.win.location.pathname}` : null });
     if (route?.id === 'play' && page.status === 200) this.beginPlay(route);
+    if (route?.id === 'home' && page.status === 200 && this.isNewcomer()) this.openFirstRun();
     if (route?.id === 'welcome') void this.tour?.begin();
     if (route?.id === 'results') { this.startRestTimer(); this.watchRoom(); this.mountReplay(); this.modes.restoreStory(); }
     if (route?.id === 'settings') void this.offline?.refresh();
@@ -919,7 +924,62 @@ export class App {
     });
     if (!opens) return;
     e.preventDefault();
-    this.nav.go(this.ctx().href('welcome'));
+    this.openFirstRun();
+  }
+
+  /** A first-timer: no tour or first window seen, no round played, not a script or a crawler (the test hook can force it). */
+  private isNewcomer(): boolean {
+    const forced = this.tourHook() === 'first';
+    return playFreeOpensTour({
+      onboardingDone: this.currentSettings().onboardingDone, rounds: this.rounds(),
+      automated: !forced && isAutomated({ userAgent: this.win.navigator.userAgent, webdriver: this.win.navigator.webdriver }),
+    });
+  }
+
+  /**
+   * The first-visit window (30 Nov 2026): height and weight, then Road Run at once. Its button and "Skip and play" start the first
+   * round; closing it keeps the player on the home page. Either way it is not shown again (onboardingDone).
+   */
+  private openFirstRun(): void {
+    if (this.firstRun) return;
+    const s = this.currentSettings();
+    let v: FirstRunView = { units: unitsFor(this.win.navigator.language), bad: false, heightCm: s.heightCm, weightKg: s.weightKg };
+    const d = openDialog({ html: firstRunHtml(this.ctx(), v), labelledBy: 'fr-title', describedBy: 'fr-body', className: 'fr-modal' });
+    this.firstRun = d;
+    const read = (): FirstRunNumbers | 'bad' => {
+      const form = d.el.querySelector<HTMLFormElement>('form[data-firstrun]');
+      const val = (n: string): string | null => (form?.elements.namedItem(n) as HTMLInputElement | null)?.value ?? null;
+      return parseFirstRun(v.units, { cm: val('cm'), kg: val('kg'), ft: val('ft'), inch: val('inch'), lb: val('lb') });
+    };
+    const start = (nums: FirstRunNumbers | null): void => {
+      const patch: Partial<Settings> = { onboardingDone: true };
+      if (nums?.heightCm != null) patch.heightCm = nums.heightCm;
+      if (nums?.weightKg != null) patch.weightKg = nums.weightKg;
+      this.saveSettings(patch);
+      const href = this.firstGameHref(initialTour(this.currentSettings(), { bigScreen: false }));
+      d.close('play');
+      this.nav.go(href);
+    };
+    d.el.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-fr-units],[data-fr-skip]');
+      if (!el) return;
+      if (el.hasAttribute('data-fr-skip')) { start(null); return; }
+      const units = el.getAttribute('data-fr-units') === 'imperial' ? 'imperial' : 'metric' as Units;
+      if (units === v.units) return;
+      const cur = read();
+      v = { ...v, units, bad: false, ...(cur !== 'bad' ? { heightCm: cur.heightCm, weightKg: cur.weightKg } : {}) };
+      d.setHtml(firstRunHtml(this.ctx(), v));
+    });
+    d.el.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = read();
+      if (r === 'bad') { v = { ...v, bad: true }; d.setHtml(firstRunHtml(this.ctx(), v)); return; }
+      start(r);
+    });
+    void d.closed.then((r) => {
+      this.firstRun = null;
+      if (r !== 'play') this.saveSettings({ onboardingDone: true });
+    });
   }
 
   private endTour(): void {
@@ -994,8 +1054,11 @@ export class App {
     this.firstRound = route.query.get('first') === '1' && g.id === FIRST_GAME_ID;
     // A Pro game without Pro and without a free round left goes to the offer, not to a round that cannot count. In a room the Room
     // decides: a Pro game starts there only with the host's verified Pro, and then it is everybody's to play.
-    if (!room && accessOf(ctx, g) === 'locked') {
-      this.nav.go(ctx.href('pro', { query: { game: g.id } }), { replace: true });
+    // The free plan is one round a day: a free player whose round of today is played goes to the offer too. A race over a duel
+    // link of a free game stays open to everyone (a friend's invitation is not the day's round).
+    const access = accessOf(ctx, g);
+    if (!room && !(racing && g.free) && (access === 'locked' || access === 'today')) {
+      this.nav.go(ctx.href('pro', { query: access === 'today' ? { from: 'limit' } : { game: g.id } }), { replace: true });
       return;
     }
     // A race against a recording: the address says which; a race needs a game that can be raced, and a recording that exists.
@@ -1195,7 +1258,10 @@ export class App {
       cameraExplained: () => this.shell.get('cameraExplained', { version: 1, parse: (r) => (typeof r === 'boolean' ? r : null) }, false),
       setCameraExplained: () => this.shell.set('cameraExplained', true),
       usedFreeRound: (game) => {
-        if (!game.free && !hasPro(this.ctx()) && !this.currentSettings().playedOnce.includes(game.id)) {
+        if (hasPro(this.ctx())) return;
+        // the free plan's round of the day (a race over a duel link or in a room does not use it)
+        if (game.free && !this.raceParam && !this.raceRoom) { this.settings.set({ freeDay: dayKey() }); return; }
+        if (!game.free && !this.currentSettings().playedOnce.includes(game.id)) {
           this.settings.set({ playedOnce: [...this.currentSettings().playedOnce, game.id] });
         }
       },

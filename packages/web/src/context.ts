@@ -73,16 +73,23 @@ export const mainRegion = (g: ShellGame): BodyRegion => g.regions[0] ?? 'cardio'
 export const hasPro = (ctx: Pick<ViewContext, 'plan'>): boolean => ctx.plan !== 'free';
 
 /** What a player may do with a game right now. */
-export type Access = 'free' | 'pro' | 'once' | 'locked';
+export type Access = 'free' | 'pro' | 'once' | 'today' | 'locked';
+
+/** The local day as YYYY-MM-DD: the free plan's round is counted by it. */
+export function dayKey(now: Date = new Date()): string {
+  const p = (n: number): string => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
 
 /**
- * 'free': a free game; 'pro': Pro is active; 'once': a Pro game this player has not tried yet (one free round);
- * 'locked': a Pro game already tried once.
+ * The free plan is one round a day (30 Nov 2026): 'free': a free game and today's round is still there; 'today': a free game,
+ * but today's free round was played (Pro, or tomorrow); 'pro': Pro is active; 'locked': a Pro game without Pro. ('once', the old
+ * one free round of each Pro game, is no longer given.)
  */
-export function accessOf(ctx: Pick<ViewContext, 'plan' | 'settings'>, g: ShellGame): Access {
-  if (g.free) return 'free';
-  if (hasPro(ctx)) return 'pro';
-  return ctx.settings.playedOnce.includes(g.id) ? 'locked' : 'once';
+export function accessOf(ctx: Pick<ViewContext, 'plan' | 'settings'>, g: ShellGame, today: string = dayKey()): Access {
+  if (hasPro(ctx)) return g.free ? 'free' : 'pro';
+  if (!g.free) return 'locked';
+  return ctx.settings.freeDay === today ? 'today' : 'free';
 }
 
 /** Round length for a tile: "5 min", "90 sec". */

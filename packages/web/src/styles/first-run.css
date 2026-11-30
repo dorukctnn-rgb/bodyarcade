@@ -1,0 +1,40 @@
+/* The first-visit window (app/first-run.ts): two numbers and one button into Road Run. Uses only the kit's roles and tokens. */
+dialog.ba-modal.fr-modal { width: min(100%, 440px); }
+.fr { position: relative; display: grid; gap: 14px; }
+.fr .ba-h3 { margin: 0; padding-right: 44px; font-family: var(--ba-font-display); }
+.fr-lead, .fr-note { margin: 0; color: var(--ba-text-muted); font-size: var(--ba-text-sm); line-height: 1.5; }
+.fr-x {
+  position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ba-text-muted); cursor: pointer;
+}
+.fr-x:hover { background: var(--ba-surface-sunken); color: var(--ba-text); }
+.fr-x:focus-visible { outline: 3px solid var(--ba-focus); outline-offset: 2px; }
+.fr-units { display: inline-flex; justify-self: start; padding: 4px; gap: 4px; border-radius: 999px; background: var(--ba-surface-sunken); }
+.fr-units button {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ba-text-muted);
+  font: inherit; font-size: var(--ba-text-sm); cursor: pointer;
+}
+.fr-units button[aria-checked="true"] { background: var(--ba-surface); color: var(--ba-text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.fr-units button:focus-visible { outline: 3px solid var(--ba-focus); outline-offset: 2px; }
+.fr-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fr-field { display: grid; gap: 6px; min-width: 0; }
+.fr-field > span:first-child { font-size: var(--ba-text-sm); font-weight: 600; }
+.fr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
+.fr-input {
+  display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 48px; padding: 0 12px;
+  border: 1px solid var(--ba-border); border-radius: var(--ba-radius-md); background: var(--ba-surface);
+}
+.fr-input:focus-within { outline: 3px solid var(--ba-focus); outline-offset: 1px; }
+.fr-input input {
+  flex: 1 1 auto; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ba-text);
+  font: inherit; font-size: var(--ba-text-md); font-variant-numeric: tabular-nums; outline: none;
+}
+.fr-input em { flex: none; font-style: normal; color: var(--ba-text-muted); font-size: var(--ba-text-sm); }
+.fr-bad { margin: 0; color: var(--ba-danger, #b42318); font-size: var(--ba-text-sm); }
+.fr-actions { display: grid; gap: 8px; }
+.fr-actions .ba-btn { width: 100%; justify-content: center; }
+.fr-actions .ba-btn--ghost {
+  min-height: 44px; border: 0; background: transparent; color: var(--ba-text-muted); font: inherit; font-size: var(--ba-text-sm);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+@media (max-width: 359px) { .fr-fields { grid-template-columns: 1fr; } }
