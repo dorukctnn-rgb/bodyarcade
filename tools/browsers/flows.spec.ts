@@ -324,13 +324,13 @@ test.describe('the practice build (hooks, practice session, demo social)', () =>
     try {
       await shot(page, info, 'first-win-camera-page');
       await page.getByRole('button', { name: 'Continue' }).click();
-      await page.waitForURL(/\/play\/squat-flap\//, { timeout: 30_000 });
+      await page.waitForURL(/\/play\/road-run\//, { timeout: 30_000 });
       await passExplainer(page);
       await until(page, 'calibrating', 60_000, seen);
       await until(page, 'countdown', 90_000, seen);
       await until(page, 'running', 60_000, seen);
       await shot(page, info, 'first-win-round');
-      // the first win is thirty seconds; it ends by itself
+      // the first win is Road Run for forty-five seconds; it ends by itself
       await until(page, 'results', 90_000, seen);
       await expect(page.locator('h1')).toBeVisible();
       await shot(page, info, 'first-win-results');

@@ -417,18 +417,10 @@ test("chromium: a player without Pro cannot start a room of a Pro game, from the
     people.push(bo);
     await profile(bo, 'Bo');
 
-    // the game's page of Reaction Tag shows the race button (one free round of a Pro game); the Worker refuses the room, and the window says why
+    // the game's page of Reaction Tag (a Pro game, locked for a free player since 30 Nov 2026) offers no race at all
     await go(bo, '/games/reaction-tag/');
-    await bo.page.locator('[data-action="race.new"]').click();
-    const sheet = bo.page.locator('dialog[open]');
-    await expect(sheet).toContainText('This game needs Pro', { timeout: 30_000 });
-    await expect(sheet).toContainText('Reaction Tag');
-    await expect(sheet.getByRole('button', { name: 'See Pro' })).toBeVisible();
-    for (const x of await inspect(bo.page, { axe: false, crowding: false })) bo.problems.push(`pro window layout: ${x}`);
-    await shot(bo.page, 'race-chromium-reaction-tag-needs-pro-phone', { full: false });
-    await sheet.getByRole('button', { name: 'Not now' }).click();
-    await expect(bo.page.locator('dialog')).toHaveCount(0);
-    expect(new URL(bo.page.url()).pathname).toBe('/games/reaction-tag/');
+    await expect(bo.page.locator('main h1')).toBeVisible({ timeout: 30_000 });
+    await expect(bo.page.locator('[data-action="race.new"]')).toHaveCount(0);
 
     // a room of a free game is his; the picker offers Reaction Tag (tagged Pro) and a pick of it ends in the same window, the room unchanged
     await go(bo, '/games/squat-flap/');

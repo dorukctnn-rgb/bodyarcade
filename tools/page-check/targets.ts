@@ -190,19 +190,21 @@ export function webTargets(prefix: string): Target[] {
   for (const g of games) {
     const slug = g.seo.slug;
     const play = `${prefix}/play/${slug}/?input=keyboard`;
+    // since 30 Nov 2026 a Pro game is locked for a free player (no single free try any more): its pages are checked as Pro
+    const pro: Record<string, unknown> = g.free ? {} : { plan: 'pro' };
     out.push({ id: `web:game:${g.id}`, server: 'web', path: `${prefix}/games/${slug}/` });
-    if (g.modes.includes('local2')) out.push({ id: `web:game2:${g.id}`, server: 'web', path: `${prefix}/games/${slug}/`, steps: [{ click: 'label.ba-seg-opt:has(input[name="players"][value="2"])' }, { eval: 'window.scrollTo(0, 0)' }, { wait: 250 }], sizes: BIG_SIZES, note: 'game page with two players chosen' });
-    out.push({ id: `web:play:${g.id}`, server: 'web', path: play, hooks: { timeScale: 5, roundSeconds: 120 }, steps: PLAY_WAIT, probe: playProbe(g.id), expectScene: hasGameCode(g.id), note: hasGameCode(g.id) ? 'real game' : 'practice session' });
-    if (g.seated) out.push({ id: `web:play:${g.id}:seated`, server: 'web', path: `${play}&seated=1`, hooks: { timeScale: 5, roundSeconds: 120 }, steps: PLAY_WAIT, probe: playProbe(g.id), expectScene: hasGameCode(g.id) });
-    if (g.modes.includes('local2')) out.push({ id: `web:play2:${g.id}`, server: 'web', path: `${play}&players=2`, hooks: { timeScale: 5, roundSeconds: 120 }, steps: CAMERA_CONTINUE, probe: playProbe(g.id), sizes: BIG_SIZES, note: 'two players on one camera: the screen after the camera explainer' });
+    if (g.modes.includes('local2')) out.push({ id: `web:game2:${g.id}`, server: 'web', path: `${prefix}/games/${slug}/`, hooks: pro, steps: [{ click: 'label.ba-seg-opt:has(input[name="players"][value="2"])' }, { eval: 'window.scrollTo(0, 0)' }, { wait: 250 }], sizes: BIG_SIZES, note: 'game page with two players chosen' });
+    out.push({ id: `web:play:${g.id}`, server: 'web', path: play, hooks: { ...pro, timeScale: 5, roundSeconds: 120 }, steps: PLAY_WAIT, probe: playProbe(g.id), expectScene: hasGameCode(g.id), note: hasGameCode(g.id) ? 'real game' : 'practice session' });
+    if (g.seated) out.push({ id: `web:play:${g.id}:seated`, server: 'web', path: `${play}&seated=1`, hooks: { ...pro, timeScale: 5, roundSeconds: 120 }, steps: PLAY_WAIT, probe: playProbe(g.id), expectScene: hasGameCode(g.id) });
+    if (g.modes.includes('local2')) out.push({ id: `web:play2:${g.id}`, server: 'web', path: `${play}&players=2`, hooks: { ...pro, timeScale: 5, roundSeconds: 120 }, steps: CAMERA_CONTINUE, probe: playProbe(g.id), sizes: BIG_SIZES, note: 'two players on one camera: the screen after the camera explainer' });
     // The camera flow of one game for each way of standing (the screens are the shell's, the framing changes the checks listed).
     if (!seenFraming.has(g.framing)) {
       seenFraming.add(g.framing);
-      out.push({ id: `web:camera:${g.id}`, server: 'web', path: `${prefix}/play/${slug}/?input=camera`, hooks: { timeScale: 5, roundSeconds: 120 }, steps: [{ waitFor: '[data-action="camera-continue"]' }, { wait: 300 }], note: `camera explainer (framing ${g.framing})` });
-      out.push({ id: `web:calibrate:${g.id}`, server: 'web', path: `${prefix}/play/${slug}/?input=camera`, hooks: { timeScale: 5, roundSeconds: 120 }, steps: CAMERA_CONTINUE, probe: playProbe(g.id), note: `screen after "Continue" with a camera that shows nobody (framing ${g.framing})` });
+      out.push({ id: `web:camera:${g.id}`, server: 'web', path: `${prefix}/play/${slug}/?input=camera`, hooks: { ...pro, timeScale: 5, roundSeconds: 120 }, steps: [{ waitFor: '[data-action="camera-continue"]' }, { wait: 300 }], note: `camera explainer (framing ${g.framing})` });
+      out.push({ id: `web:calibrate:${g.id}`, server: 'web', path: `${prefix}/play/${slug}/?input=camera`, hooks: { ...pro, timeScale: 5, roundSeconds: 120 }, steps: CAMERA_CONTINUE, probe: playProbe(g.id), note: `screen after "Continue" with a camera that shows nobody (framing ${g.framing})` });
     }
     // A round on a camera that shows a person: the explainer, the calibration, the countdown, and the game running (needs --camera).
-    if (hasGameCode(g.id)) out.push({ id: `web:cam:${g.id}`, server: 'web', path: `${prefix}/play/${slug}/?input=camera`, hooks: { timeScale: 5, roundSeconds: 120 }, steps: CAMERA_ROUND, probe: playProbe(g.id), expectScene: true, needsCamera: true, sizes: CAMERA_SIZES, note: 'a real round on the camera picture of a person' });
+    if (hasGameCode(g.id)) out.push({ id: `web:cam:${g.id}`, server: 'web', path: `${prefix}/play/${slug}/?input=camera`, hooks: { ...pro, timeScale: 5, roundSeconds: 120 }, steps: CAMERA_ROUND, probe: playProbe(g.id), expectScene: true, needsCamera: true, sizes: CAMERA_SIZES, note: 'a real round on the camera picture of a person' });
     out.push({ id: `web:results:${g.id}`, server: 'web', path: play, hooks: { forceDemo: true, timeScale: 40, roundSeconds: 6 }, steps: [{ waitUrl: 'results' }, { wait: 400 }], note: 'results view with the practice score of this game' });
   }
   // The results screen for an iPhone or an iPad (one free game is enough: the card is the same under every game): the card ends the stack, the buttons follow it.
