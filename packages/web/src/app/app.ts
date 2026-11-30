@@ -1590,7 +1590,8 @@ export class App {
   /** After the first good round (and then at most every three quiet days) the offer opens once, never mid-play. */
   private afterResults(): void {
     const r = this.state.result;
-    if (!r) return;
+    // a practice round (keyboard or touch, no body moved) is no moment for the offer: the next round asks for it anyway
+    if (!r || r.practice) return;
     const s = this.currentSettings();
     const show = shouldShowPaywallAfterRound({
       now: Date.now(), entitlementPlan: this.plan, child: !this.rules().autoPaywall, lastShownAt: s.paywallShownAt, priorRounds: Math.max(0, this.rounds() - 1),

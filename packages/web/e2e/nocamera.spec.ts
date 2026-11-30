@@ -187,7 +187,7 @@ test.describe('on a phone', () => {
     await expect(paused, `after the tap: ${JSON.stringify(where)}`).toBeVisible();
     await paused.getByRole('button', { name: 'Leave round' }).tap();
     await page.getByRole('button', { name: 'Leave', exact: true }).tap();
-    await expect(page).toHaveURL(/\/games\/road-run\/$/);
+    await expect(page).toHaveURL(/\/games\/squat-flap\/$/);
     expect(errors.filter((e) => !/NotAllowedError|Permission denied|getUserMedia/i.test(e))).toEqual([]);
   });
 

@@ -82,6 +82,8 @@ test('the first-visit window keeps height and weight and starts Road Run, the fi
   await withHooks(page, { ...BASE_HOOKS, tour: 'first' });
   await page.goto(`${WEB_DEV_URL}/`, { waitUntil: 'networkidle' });
   const win = page.locator(FIRST_WINDOW);
+  // the window starts in the units of the browser's language (feet and pounds in en-US): the player switches to cm and kg
+  await win.getByRole('radio', { name: 'cm and kg' }).click();
   await win.locator('input[name="kg"]').fill('300000');
   await win.getByRole('button', { name: 'Start Road Run' }).click();
   await expect(win.locator('.fr-bad')).toBeVisible();
