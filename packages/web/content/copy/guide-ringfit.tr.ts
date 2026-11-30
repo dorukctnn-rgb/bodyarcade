@@ -58,7 +58,7 @@ export function guideRingfitTr(): PageSpec {
     {
       id: 'oyunlar',
       title: 'BodyArcade bedeninden ne ister',
-      html: `<p>${c.total} oyun, her birinin kendi hareketiyle. ${c.free} tanesi ücretsiz; diğerleri Pro’nun parçasıdır ve her birini bir kez ücretsiz oynayabilirsin.</p>
+      html: `<p>${c.total} oyun, her birinin kendi hareketiyle. ${c.free} tanesinde günde bir ücretsiz tur var; diğerleri ve sınırsız tur Pro’nun parçasıdır.</p>
 ${table(null, ['Oyun', 'Ne yaparsın', 'Tur', 'Plan'], gameList('tr').map((g) => [g.title, g.tagline, roundLength(g.seconds, 'tr'), g.free ? (g.id === 'road-run' ? `Ücretsiz, ${F.ROAD_RUN_WORLDS.total} dünyadan ${F.ROAD_RUN_WORLDS.free} tanesi` : 'Ücretsiz') : 'Pro']))}`,
     },
     {

@@ -5,6 +5,8 @@ import { choose, collectErrors, useKeyboard, withHooks } from './support/helpers
 import { WEB_DEV_URL } from './support/ports.ts';
 
 const FAST = { timeScale: 40, roundSeconds: 5, forceDemo: true } as const;
+// Rounds back to back are a Pro player's: the free plan is one round a day (30 Nov 2026).
+const FAST_PRO = { ...FAST, plan: 'pro' } as const;
 
 test.describe('finding a game', () => {
   test('the home page lists every game and a region chip filters without reloading the page', async ({ page }) => {
@@ -57,7 +59,7 @@ test.describe('finding a game', () => {
 test.describe('a round', () => {
   test('the Play form starts a round, the round ends in the results, and Play again starts the same one', async ({ page }) => {
     const errors = collectErrors(page);
-    await withHooks(page, FAST);
+    await withHooks(page, FAST_PRO);
     await page.goto(`${WEB_DEV_URL}/games/squat-flap/`);
     await useKeyboard(page);
     await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -82,7 +84,7 @@ test.describe('a round', () => {
   });
 
   test('the second round can beat the first: a personal best shows, and the game page remembers the best', async ({ page }) => {
-    await withHooks(page, { ...FAST, roundSeconds: 8 });
+    await withHooks(page, { ...FAST_PRO, roundSeconds: 8 });
     await page.goto(`${WEB_DEV_URL}/games/squat-flap/`);
     await useKeyboard(page);
     await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -93,15 +95,8 @@ test.describe('a round', () => {
     await expect(page.locator('.k-best')).toContainText('Your best: 1');
   });
 
-  test('a Pro game: one free round, then the lock, then the license key opens it', async ({ page }) => {
+  test('a Pro game is locked for a free player (no free round since 30 Nov 2026), and the license key opens it', async ({ page }) => {
     await withHooks(page, FAST);
-    await page.goto(`${WEB_DEV_URL}/games/pad-work/`);
-    await expect(page.getByRole('button', { name: 'Play once free' })).toBeVisible();
-    await expect(page.locator('.k-note')).toContainText('You can play it once for free.');
-    await useKeyboard(page);
-    await page.getByRole('button', { name: 'Play once free' }).click();
-    await expect(page).toHaveURL(/\/results\/$/, { timeout: 30_000 });
-
     await page.goto(`${WEB_DEV_URL}/games/pad-work/`);
     await expect(page.locator('.k-lockcard')).toContainText('Pad Work is part of Pro.');
     await expect(page.locator('form[data-form="setup"]')).toHaveCount(0);

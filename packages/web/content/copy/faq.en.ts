@@ -120,7 +120,7 @@ export function faqEn(): PageSpec {
       items: [
         {
           q: 'What is free?',
-          a: `<p>${c.free} of ${c.total} games, with their seated and quiet versions, the Easy and Normal difficulties, and no ads. Road Run has ${W.total} worlds, and ${W.free} of them are free. You can also play each Pro game once for free.</p>`,
+          a: `<p>One round a day of ${c.free} of the ${c.total} games, with their seated and quiet versions, the Easy and Normal difficulties, and no ads. Road Run has ${W.total} worlds, and ${W.free} of them are free. Free players get one round a day; Pro has no daily limit.</p>`,
         },
         {
           q: 'What does Pro add?',

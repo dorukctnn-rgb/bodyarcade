@@ -73,7 +73,7 @@ ${plans}</div>
   const faq = [
     {
       q: 'BodyArcade ücretsiz mi?',
-      a: `<p>Evet, ${c.total} oyunun ${c.free} tanesi kalıcı olarak ücretsizdir; reklam ve hesap yoktur. Pro ücretli kısımdır: daha çok oyun, daha çok antrenman planı, en zor seviyeler ve sonradan eklenen oyunlar.</p>`,
+      a: `<p>Evet, ${c.total} oyunun ${c.free} tanesinden günde bir tur ücretsiz oynayabilirsin; reklam ve hesap yoktur. Pro ücretli kısımdır: günlük sınır olmadan bütün oyunlar, daha çok antrenman planı, en zor seviyeler ve sonradan eklenen oyunlar.</p>`,
     },
     {
       q: 'Hangi planı seçmeliyim?',
@@ -81,7 +81,7 @@ ${plans}</div>
     },
     {
       q: 'Bir Pro oyunu ödemeden önce oynayabilir miyim?',
-      a: '<p>Evet. Her Pro oyunu bir kez ücretsiz oynanabilir; karar vermeden önce kameranın seni o oyunda nasıl okuduğunu görürsün.</p>',
+      a: '<p>Yıllık Pro 7 gün ücretsiz başlar; ödemeden önce bütün oyunları oynar, kameranın seni nasıl okuduğunu görürsün.</p>',
     },
     {
       q: 'Planları uygulamada nerede bulurum?',
@@ -101,7 +101,7 @@ ${plans}</div>
     description,
     h1: 'BodyArcade fiyatları',
     when: `${asOf} itibarıyla fiyatlar`,
-    lead: `BodyArcade’in ücretsiz spor oyunları ve tek bir ücretli yükseltmesi var: Pro. ${c.total} oyunun ${c.free} tanesi ücretsizdir ve öyle kalır. <span data-web-pay>Web’de Pro ayda ${$(F.PRICE.proMonthly)}, ${F.TRIAL_DAYS} gün ücretsiz denemeyle yılda ${$(F.PRICE.proYearly)}, ${F.FAMILY_PLAN ? `Aile planıyla yılda ${$(F.PRICE.familyYearly)} ` : ''}ya da tek sefer ${$(F.PRICE.lifetime)}.</span>`,
+    lead: `BodyArcade’in ücretsiz spor oyunları ve tek bir ücretli yükseltmesi var: Pro. Ücretsiz planda ${c.total} oyunun ${c.free} tanesinden günde bir tur oynanır. <span data-web-pay>Web’de Pro ayda ${$(F.PRICE.proMonthly)}, ${F.TRIAL_DAYS} gün ücretsiz denemeyle yılda ${$(F.PRICE.proYearly)}, ${F.FAMILY_PLAN ? `Aile planıyla yılda ${$(F.PRICE.familyYearly)} ` : ''}ya da tek sefer ${$(F.PRICE.lifetime)}.</span>`,
     sections,
     toc: true,
     after: cta('Ücretsiz bir oyunla başla. Sevdiğinden emin olana kadar Pro bekleyebilir.', '/tr/', 'Ücretsiz bir oyun oyna'),
