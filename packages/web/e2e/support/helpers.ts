@@ -10,6 +10,9 @@ export interface Hooks {
   forceDemo?: boolean;
   social?: boolean | 'fresh' | 'offline';
   plan?: 'free' | 'pro' | 'family';
+  /** the free plan's one round a day and the offer after a round: off in hooked tests unless a test asks */
+  dailyLimit?: boolean;
+  offer?: boolean;
   /** A keyboard is there even on a phone-sized touch screen (the shell offers it only on laptops and TVs). */
   keyboard?: boolean;
   /** The practice session sees a person at a desk: head and shoulders, no hips, until the round is a seated one. */
