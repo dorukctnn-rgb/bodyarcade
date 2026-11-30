@@ -59,6 +59,8 @@ test.describe('a free player', () => {
   test('plays a free world (the scene is that world), and the next visit opens on it', async ({ page }) => {
     test.setTimeout(150_000);
     const errors = collectErrors(page);
+    // the next visit is the same day: a hooked test build does not count the free plan's daily round
+    await withHooks(page, { plan: 'free' });
     await page.goto(`${WEB_DEV_URL}/games/road-run/`);
     await tile(page, 'desert').click();
     expect(await checked(page)).toBe('desert');

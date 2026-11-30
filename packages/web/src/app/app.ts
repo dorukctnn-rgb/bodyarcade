@@ -1057,7 +1057,9 @@ export class App {
     // The free plan is one round a day: a free player whose round of today is played goes to the offer too. A race over a duel
     // link of a free game stays open to everyone (a friend's invitation is not the day's round).
     const access = accessOf(ctx, g);
-    if (!room && !(racing && g.free) && (access === 'locked' || access === 'today')) {
+    // a free plan, the family evening and the office break are one session of short rounds: the day's free round covers them
+    const inSession = this.planRound || short.family || short.roundSec !== null;
+    if (!room && !(racing && g.free) && (access === 'locked' || (access === 'today' && !inSession))) {
       this.nav.go(ctx.href('pro', { query: access === 'today' ? { from: 'limit' } : { game: g.id } }), { replace: true });
       return;
     }
@@ -1260,7 +1262,12 @@ export class App {
       usedFreeRound: (game) => {
         if (hasPro(this.ctx())) return;
         // the free plan's round of the day (a race over a duel link or in a room does not use it)
-        if (game.free && !this.raceParam && !this.raceRoom) { this.settings.set({ freeDay: dayKey() }); return; }
+        if (game.free && !this.raceParam && !this.raceRoom) {
+          // a test build with hooks counts the day only when the test asks for it (dailyLimit), so tests of other things can play on
+          const hooks = this.o.demo ? this.win.__BA_TEST__ : undefined;
+          if (!hooks || hooks.dailyLimit === true) this.settings.set({ freeDay: dayKey() });
+          return;
+        }
         if (!game.free && !this.currentSettings().playedOnce.includes(game.id)) {
           this.settings.set({ playedOnce: [...this.currentSettings().playedOnce, game.id] });
         }
@@ -1590,12 +1597,15 @@ export class App {
   /** After the first good round (and then at most every three quiet days) the offer opens once, never mid-play. */
   private afterResults(): void {
     const r = this.state.result;
-    // a practice round (keyboard or touch, no body moved) is no moment for the offer: the next round asks for it anyway
-    if (!r || r.practice) return;
+    // a practice round (keyboard or touch, no body moved) is no moment for the offer: the next round asks for it anyway; nor the
+    // middle of a plan or a family evening, nor a race (the offer waits for the end of the session)
+    if (!r || r.practice || r.race || r.family || (r.plan && !r.plan.over)) return;
+    // a test build with hooks shows the offer on its own only when the test asks for it
+    if (this.o.demo && this.win.__BA_TEST__ && this.win.__BA_TEST__.offer !== true) return;
     const s = this.currentSettings();
     const show = shouldShowPaywallAfterRound({
       now: Date.now(), entitlementPlan: this.plan, child: !this.rules().autoPaywall, lastShownAt: s.paywallShownAt, priorRounds: Math.max(0, this.rounds() - 1),
-      round: { activeSeconds: r.seconds, completed: true, live: r.race?.live !== undefined },
+      round: { activeSeconds: r.seconds, completed: true, live: false },
       good: r.personalBest || (r.quality ?? 0) >= 0.8,
     });
     if (!show) return;

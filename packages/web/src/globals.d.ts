@@ -54,7 +54,7 @@ interface Window {
     /** The moving game tiles of the home page play in this scripted browser too (they never do for a script otherwise). */
     clips?: boolean;
     /** What a quick match finds in the practice friends port: a lobby at once, or nobody. */
-    socialQuick?: 'lobby' | 'never'; plan?: 'free' | 'pro' | 'family'; forceDemo?: boolean; keyboard?: boolean; desk?: boolean;
+    socialQuick?: 'lobby' | 'never'; plan?: 'free' | 'pro' | 'family'; /** the free plan's one round a day and the offer after a round (both off in hooked tests unless asked) */ dailyLimit?: boolean; offer?: boolean; forceDemo?: boolean; keyboard?: boolean; desk?: boolean;
     /** Let the game signal (app/signal.ts) go out from an automated browser too: the signal tests, which look at what a round sends. */
     signals?: boolean;
     /** The player is in the last days of a free trial: it ends this many hours from now. */

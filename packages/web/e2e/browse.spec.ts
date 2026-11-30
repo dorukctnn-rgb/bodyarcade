@@ -83,6 +83,20 @@ test.describe('a round', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the free plan is one round a day: after a free round the game page offers Pro, and Play goes to the offer', async ({ page }) => {
+    await withHooks(page, { ...FAST, dailyLimit: true });
+    await page.goto(`${WEB_DEV_URL}/games/squat-flap/`);
+    await useKeyboard(page);
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page).toHaveURL(/\/results\/$/, { timeout: 30_000 });
+    await page.goto(`${WEB_DEV_URL}/games/squat-flap/`);
+    await expect(page.locator('.k-lockcard')).toContainText("Today's free round is played");
+    await expect(page.locator('form[data-form="setup"]')).toHaveCount(0);
+    await page.goto(`${WEB_DEV_URL}/play/squat-flap/?input=keyboard`);
+    await expect(page).toHaveURL(/\/pro\/\?from=limit$/);
+    await expect(page.locator('.k-pw .lead')).toContainText("That was today's free round");
+  });
+
   test('the second round can beat the first: a personal best shows, and the game page remembers the best', async ({ page }) => {
     await withHooks(page, { ...FAST_PRO, roundSeconds: 8 });
     await page.goto(`${WEB_DEV_URL}/games/squat-flap/`);
